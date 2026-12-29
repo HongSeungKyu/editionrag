@@ -1,0 +1,40 @@
+This repository contains material under different terms.
+
+1. Questions, labels, lineage links and other annotations
+   Creative Commons Attribution 4.0 International (CC BY 4.0)
+   https://creativecommons.org/licenses/by/4.0/legalcode
+
+2. eCFR text (data/ecfr-rail, data/ecfr-highway)
+   Work of the U.S. government, not subject to copyright in the United States (17 U.S.C. 105).
+   Source: Electronic Code of Federal Regulations, https://www.ecfr.gov
+
+3. KCSC text (text fields of data/kcsc/corpus.jsonl and data/kcsc/change_nodes.jsonl)
+   Korea Open Government License (KOGL, 공공누리) Type 1: attribution. https://www.kogl.or.kr
+   Commercial use and modification are allowed if the source is named. Keep this notice when you reuse the text.
+   Source: Korea Construction Standards Center (국가건설기준센터), https://kcsc.re.kr
+   Changes made: split into clauses, tables cleaned and converted to text, previous editions reconstructed from
+   old/new comparison tables. The source institution does not endorse this benchmark.
+
+4. Code (evaluate.py, test_benchmark.py)
+
+MIT License
+
+Copyright (c) 2026 The authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
