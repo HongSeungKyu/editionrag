@@ -1,4 +1,4 @@
-# EditionRAG: Retrieving Valid Editions and Change Pairs from Korean and U.S. Regulations
+# Valid Editions and Change Pairs: Benchmarking Version-Aware Retrieval on Korean and U.S. Regulations
 
 Benchmark, code and prompts of the paper.
 
@@ -197,7 +197,7 @@ Full terms, the KCSC attribution notice and the changes made to the KCSC text ar
 
 ```bibtex
 @misc{anonymous2026validedition,
-  title  = {{EditionRAG}: Retrieving Valid Editions and Change Pairs from Korean and U.S. Regulations},
+  title  = {Valid Editions and Change Pairs: Benchmarking Version-Aware Retrieval on {Korean} and {U.S.} Regulations},
   author = {Anonymous},
   year   = {2026},
   note   = {Under review}
