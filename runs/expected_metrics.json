@@ -22,10 +22,10 @@
    "Recall@10": 0.94523,
    "nDCG@10": 0.824262
   },
-  "thennow": {
+  "editionrag": {
    "files": [
-    "thennow_distractors.json",
-    "thennow_no_distractors.json"
+    "editionrag_distractors.json",
+    "editionrag_no_distractors.json"
    ],
    "VAcc@1": 0.875536,
    "Stale@5": 0.03352,
@@ -55,9 +55,9 @@
    "Recall@10": 0.95,
    "nDCG@10": 0.741453
   },
-  "thennow": {
+  "editionrag": {
    "files": [
-    "thennow.json"
+    "editionrag.json"
    ],
    "VAcc@1": 0.679245,
    "Stale@5": 0.012821,
@@ -87,9 +87,9 @@
    "Recall@10": 0.92803,
    "nDCG@10": 0.818417
   },
-  "thennow": {
+  "editionrag": {
    "files": [
-    "thennow.json"
+    "editionrag.json"
    ],
    "VAcc@1": 0.834586,
    "Stale@5": 0.00885,

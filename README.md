@@ -1,4 +1,6 @@
-# Valid-Edition and Change-Pair Retrieval Benchmark
+# EditionRAG: Retrieving Valid Editions and Change Pairs from Korean and U.S. Regulations
+
+Benchmark, code and prompts of the paper.
 
 Regulations are amended clause by clause. A retriever over them has to (1) rank the edition in force at the question's
 date first, (2) keep other editions of the clause out of the top results, and (3) return *both* editions when the question
@@ -16,16 +18,28 @@ An item from `ecfr-highway` (fields shortened):
 
 ## Quick start
 
-Python 3.8+, no dependencies.
+Scoring needs Python 3.8+ and no dependencies.
 
 ```bash
 python test_benchmark.py     # data hashes, scorer checks, paper numbers from runs/
-python evaluate.py --set ecfr-highway --run runs/ecfr-highway/thennow.json
-python evaluate.py --set kcsc --run runs/kcsc/thennow_no_distractors.json runs/kcsc/thennow_distractors.json
+python evaluate.py --set ecfr-highway --run runs/ecfr-highway/editionrag.json
+python evaluate.py --set kcsc --run runs/kcsc/editionrag_no_distractors.json runs/kcsc/editionrag_distractors.json
 ```
 
 A run is a JSON object `{query_id: [corpus _id, best first]}` with at least 10 ids per query. Add `--split dev` for the eCFR dev
 questions.
+
+To run the retrieval itself (needs `numpy`, `torch`, `transformers` and `sentence-transformers`; downloads BGE-M3 and
+bge-reranker-v2-m3; a GPU is recommended):
+
+```bash
+python code/editionrag.py --set ecfr-rail --out my_run.json       # --system editionrag | hybrid_ce | bm25
+python evaluate.py --set ecfr-rail --run my_run.json
+```
+
+With the embeddings and reranker scores stored from the paper's experiments, this code gives exactly the top-10 lists in
+`runs/` for all three systems and all test questions. Scores computed on other hardware or library versions can differ
+slightly and may reorder near-ties.
 
 ## Statistics
 
@@ -48,7 +62,11 @@ data/<set>/queries.jsonl         questions with labels (field `split`: dev or te
 data/<set>/qrels/<split>.tsv     same labels in BEIR form: gold 2, acceptable 1
 data/<set>/lineage_edges.jsonl   {old, new, kind: same_clause | moved}
 data/<set>/change_nodes.jsonl    amendment records {kind, date, old, new, text}
-runs/<set>/                      top-10 rankings of BM25, Hybrid + CE and ThenNow
+data/<set>/passages.jsonl        passages that the systems rank {_id, unit_id, text}
+code/editionrag.py               EditionRAG, Hybrid + CE and BM25
+code/analyzer_ko.py, analyzer_en.py   query analyzers: regex patterns for dates and change intent
+prompts/                         LLM prompts (see below)
+runs/<set>/                      top-10 rankings of BM25, Hybrid + CE and EditionRAG
 evaluate.py, test_benchmark.py, LICENSE
 SHA256SUMS                       hashes of data/ and runs/
 ```
@@ -61,7 +79,7 @@ collected (2017-01-03); the true start is unknown.
 5 KCSC documents with no label.
 
 The paper's systems split long units into passages, prefix each passage with document or section id, title, heading path (KCSC)
-and edition date, and rank a unit by its best passage.
+and edition date, and rank a unit by its best passage. These passages are in `passages.jsonl`.
 
 **Change nodes.** `kind` is `modified`, `added`, `removed`, `moved` or, for KCSC, `unmatched` (a previous clause with no
 counterpart found in the current edition; it may have been removed or reorganised). `date` is null for
@@ -110,11 +128,23 @@ twice, without and with the `distractor_doc` documents in the corpus, and the tw
 |---|---|---|---|
 | BM25 | .498 / .866 / .860 | .321 / .769 / .625 | .474 / .850 / .649 |
 | Hybrid + CE | .609 / .922 / .880 | .491 / .885 / .792 | .609 / .858 / .771 |
-| ThenNow | .876 / .034 / .940 | .679 / .013 / .917 | .835 / .009 / .748 |
+| EditionRAG | .876 / .034 / .940 | .679 / .013 / .917 | .835 / .009 / .748 |
 
 Values are VAcc@1 / Stale@5 / Pair@5. Hybrid + CE fuses BM25 and BGE-M3 dense scores and reranks with bge-reranker-v2-m3.
-ThenNow is the paper's method on that backbone; its implementation is not part of this repository. On KCSC, Pair@5 over the 38
-questions with two gold editions is .842 (BM25), .842 (Hybrid + CE) and .921 (ThenNow).
+EditionRAG is the paper's method on that backbone (`code/editionrag.py`). On KCSC, Pair@5 over the 38
+questions with two gold editions is .842 (BM25), .842 (Hybrid + CE) and .921 (EditionRAG).
+
+## Prompts
+
+| File in `prompts/` | Use |
+|---|---|
+| `llm_rerank`, `mrag_decompose`, `llm_datefilter`, `llm_editionpick` | LLM baselines (version selected on dev) |
+| `rag_answer`, `rag_answer_no_context`, `rag_judge` | end-to-end answers and their grading |
+| `nugget_generate`, `nugget_review`, `nugget_adjudicate` | nuggets used in grading |
+| `query_writer_kcsc`, `query_writer_ecfr_rail`, `query_writer_ecfr_highway` | writing the questions |
+
+The instructions given to the LLM agents that reviewed questions and audited labels, and the code of the other baselines,
+are not included.
 
 ## How it was built
 
@@ -123,7 +153,9 @@ questions with two gold editions is .842 (BM25), .842 (Hybrid + CE) and .921 (Th
 - **Questions.** Written by an LLM (Claude Opus 5.5) from sampled clauses and amendment records, checked by rules, judged by two
   LLM reviewers and adjudicated. No question was written by a person. `ecfr-highway` was extended from four to eleven Parts and
   its cap on change questions per section was raised, before any test score was seen, to reach a target number of change pairs.
-- **Splits.** eCFR splits are by section. KCSC has a test split only.
+- **Splits.** eCFR splits are by section. The KCSC set released here has a test split only. The 33 KCSC development
+  queries used in the paper (5 of them about changes) come from two separate, earlier query sets and are not
+  included. They share no question and no gold clause with the test set, but six of its documents.
 - **Label audit.** By **LLM agents, not people**: 100 test queries (`audited: true`) and 50 lineage edges per set, two
   reviewers (Claude Opus 5.5, Claude Sonnet 5.5) and an adjudicator. Strict accuracy .950 [.923, .973] for query labels and .926
   [.878, .966] for edges; reviewer agreement κ = .970 on the gold edition. The 10 label errors found (5 KCSC, 3 Rail, 2 Highway)
@@ -155,7 +187,7 @@ texts are a fixed snapshot, not the official version.
 | Part | License |
 |---|---|
 | Questions, labels, lineage links, other annotations | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| Code | MIT |
+| Code and prompts | MIT; the wording of `prompts/llm_rerank.json` is from [RankGPT](https://github.com/sunnweiwei/RankGPT) |
 | eCFR text | U.S. government work, public domain in the United States (17 U.S.C. § 105) |
 | KCSC text (corpus and change nodes) | [KOGL (공공누리) Type 1](https://www.kogl.or.kr), attribution; source: Korea Construction Standards Center (국가건설기준센터), https://kcsc.re.kr |
 
@@ -165,7 +197,7 @@ Full terms, the KCSC attribution notice and the changes made to the KCSC text ar
 
 ```bibtex
 @misc{anonymous2026validedition,
-  title  = {Retrieving Valid Editions and Change Pairs from Korean and U.S. Regulations},
+  title  = {{EditionRAG}: Retrieving Valid Editions and Change Pairs from Korean and U.S. Regulations},
   author = {Anonymous},
   year   = {2026},
   note   = {Under review}

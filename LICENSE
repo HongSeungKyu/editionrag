@@ -15,7 +15,8 @@ This repository contains material under different terms.
    Changes made: split into clauses, tables cleaned and converted to text, previous editions reconstructed from
    old/new comparison tables. The source institution does not endorse this benchmark.
 
-4. Code (evaluate.py, test_benchmark.py)
+4. Code and prompts (evaluate.py, test_benchmark.py, code/, prompts/)
+   The prompt wording in prompts/llm_rerank.json is taken from RankGPT, https://github.com/sunnweiwei/RankGPT
 
 MIT License
 

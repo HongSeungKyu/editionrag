@@ -1,0 +1,81 @@
+{
+ "role": "RAG judge (text nuggets; numeric / clause nuggets are scored deterministically)",
+ "model": "claude-opus-5-5",
+ "schema": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "valid",
+   "old_only",
+   "change"
+  ],
+  "properties": {
+   "valid": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "id",
+      "supported"
+     ],
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "supported": {
+       "type": "boolean"
+      }
+     }
+    }
+   },
+   "old_only": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "id",
+      "asserted_as_current"
+     ],
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "asserted_as_current": {
+       "type": "boolean"
+      }
+     }
+    }
+   },
+   "change": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "id",
+      "correct"
+     ],
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "correct": {
+       "type": "boolean"
+      }
+     }
+    }
+   }
+  }
+ },
+ "max_tokens": 1500,
+ "ko": {
+  "system": "너는 규정 질의응답의 채점자다. 답변이 각 요점을 담고 있는지 판정한다. 표현이 달라도 뜻이 같으면 담은 것으로 본다.\n- valid: 답변이 그 사실을 맞게 말하면 supported=true.\n- old_only: 답변이 그 옛 사실을 현재(또는 질문 시점)의 규정으로 말하면 asserted_as_current=true. 변경 전 규정이라고 밝혀 말하면 false.\n- change: 답변이 변경 전과 변경 후를 모두 맞게 말하면 correct=true.",
+  "user": "질문: {query}\n\n답변:\n{answer}\n\n요점:\n{nuggets}\n\n판정을 JSON으로 출력하라. 주어진 요점마다 하나씩 쓴다."
+ },
+ "en": {
+  "system": "You grade answers to regulatory questions: decide whether the answer contains each nugget. A paraphrase with the same meaning counts.\n- valid: supported=true if the answer states the fact correctly.\n- old_only: asserted_as_current=true if the answer states this old fact as the rule now (or at the question's date); false if it presents it as the rule before a change.\n- change: correct=true if the answer states both the before and the after correctly.",
+  "user": "Question: {query}\n\nAnswer:\n{answer}\n\nNuggets:\n{nuggets}\n\nOutput the grades as JSON, one entry per given nugget."
+ }
+}

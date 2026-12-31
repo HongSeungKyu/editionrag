@@ -1,0 +1,47 @@
+{
+ "used_by": "LLM-DateFilter",
+ "source": "LlamaIndex VectorIndexAutoRetriever style (LLM writes a metadata filter, then the unchanged retriever runs under it); our wording",
+ "schema": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "mode",
+   "date",
+   "from",
+   "to"
+  ],
+  "properties": {
+   "mode": {
+    "type": "string",
+    "enum": [
+     "as_of",
+     "range",
+     "latest",
+     "none"
+    ]
+   },
+   "date": {
+    "type": "string"
+   },
+   "from": {
+    "type": "string"
+   },
+   "to": {
+    "type": "string"
+   }
+  }
+ },
+ "max_tokens": 400,
+ "ko": {
+  "system": "너는 문서 검색기의 메타데이터 필터를 만드는 도우미다. 검색 대상은 한국 건설기준(KDS·KCS) 조문의 판들이다. 각 판에는 시행 시작일(valid_from)과 시행 종료일(valid_to: 그날부터 효력이 없다. 현행 판은 종료일이 없다)이 있다. 질의를 읽고 어느 시점이나 기간에 효력이 있던 판을 찾아야 하는지 판단해 필터 하나를 JSON으로 출력하라.",
+  "user": "필터 종류:\n- as_of: date 시점에 효력이 있던 판만 남긴다 (valid_from <= date < valid_to)\n- range: from 이상 to 미만 기간과 효력 기간이 겹치는 판만 남긴다\n- latest: 현행 판만 남긴다\n- none: 날짜로 거르지 않는다\n고르는 규칙:\n1. 개정·변경 내용이나 두 판의 차이를 묻는 질의면 range를 쓰고, 변경 전 판과 변경 후 판이 모두 남도록 기간을 넉넉히 잡는다(예: 변경 전 시점부터 오늘 다음 날까지).\n2. 특정 시점 하나의 기준을 묻는 질의면 as_of를 쓴다.\n3. 시점이 없거나 현재 기준을 묻는 질의면 latest를 쓴다.\n4. 어느 것인지 판단하기 어려우면 none을 쓴다.\n쓰지 않는 칸은 빈 문자열로 둔다. 날짜는 YYYY-MM-DD 형식으로 쓴다.\n\n{date_block}\n\n질의: {query}",
+  "date_block_aq": "질의의 날짜 정보(분석기 출력):\n{aq}",
+  "date_block_extract": "오늘 날짜: {today}"
+ },
+ "en": {
+  "system": "You write the metadata filter for a document retriever. The documents are editions of sections of the U.S. Code of Federal Regulations (eCFR). Each edition has an effective start date (valid_from) and an end date (valid_to: no longer in force from that day; the current edition has no end date). Read the question, decide at which date or over which period the editions to retrieve must have been in force, and output one filter as JSON.",
+  "user": "Filter kinds:\n- as_of: keep the editions in force on date (valid_from <= date < valid_to)\n- range: keep the editions whose period in force overlaps [from, to)\n- latest: keep the current editions only\n- none: no date filter\nRules for choosing:\n1. If the question asks what changed or how two versions differ, use range with a period wide enough that the edition before and the edition after the change both remain (for example from a date before the change to the day after today).\n2. If the question asks about the rule at one point in time, use as_of.\n3. If the question has no date or asks about the current rule, use latest.\n4. If you cannot tell, use none.\nLeave unused fields as empty strings. Write dates as YYYY-MM-DD.\n\n{date_block}\n\nQuestion: {query}",
+  "date_block_aq": "Date information of the question (analyzer output):\n{aq}",
+  "date_block_extract": "Today: {today}"
+ }
+}

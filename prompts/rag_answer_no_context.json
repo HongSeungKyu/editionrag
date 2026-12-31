@@ -1,0 +1,11 @@
+{
+ "ko": {
+  "system": "너는 한국 건설기준(KDS·KCS)에 관한 질문에 답하는 도우미다. 오늘 날짜는 {today}이다.",
+  "user": "질문: {query}\n\n알고 있는 내용으로 답하라. 수치와 조항 번호를 밝힌다. 질문이 개정·변경을 물으면 변경 전과 변경 후를 모두 밝힌다. 답할 수 없으면 그렇다고 말한다."
+ },
+ "en": {
+  "system": "You answer questions about the U.S. Code of Federal Regulations (eCFR). Today is {today}.",
+  "user": "Question: {query}\n\nAnswer from what you know. State numbers and section ids. If the question asks about an amendment or change, state both the rule before and the rule after the change. If you cannot answer it, say so."
+ },
+ "max_tokens": 2000
+}

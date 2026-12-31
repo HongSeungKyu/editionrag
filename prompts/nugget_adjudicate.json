@@ -1,0 +1,139 @@
+{
+ "role": "nugget judge",
+ "model": "claude-opus-5-5",
+ "schema": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "valid",
+   "old_only",
+   "change"
+  ],
+  "properties": {
+   "valid": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "id",
+      "kind",
+      "text",
+      "value",
+      "unit",
+      "ref"
+     ],
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "kind": {
+       "type": "string",
+       "enum": [
+        "numeric",
+        "clause",
+        "text"
+       ]
+      },
+      "text": {
+       "type": "string"
+      },
+      "value": {
+       "type": "string"
+      },
+      "unit": {
+       "type": "string"
+      },
+      "ref": {
+       "type": "string"
+      }
+     }
+    }
+   },
+   "old_only": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "id",
+      "kind",
+      "text",
+      "value",
+      "unit",
+      "ref"
+     ],
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "kind": {
+       "type": "string",
+       "enum": [
+        "numeric",
+        "clause",
+        "text"
+       ]
+      },
+      "text": {
+       "type": "string"
+      },
+      "value": {
+       "type": "string"
+      },
+      "unit": {
+       "type": "string"
+      },
+      "ref": {
+       "type": "string"
+      }
+     }
+    }
+   },
+   "change": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "id",
+      "kind",
+      "text",
+      "before",
+      "after"
+     ],
+     "properties": {
+      "id": {
+       "type": "string"
+      },
+      "kind": {
+       "type": "string",
+       "enum": [
+        "numeric",
+        "text"
+       ]
+      },
+      "text": {
+       "type": "string"
+      },
+      "before": {
+       "type": "string"
+      },
+      "after": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  }
+ },
+ "max_tokens": 2000,
+ "ko": {
+  "system": "너는 채점용 요점의 최종 판정자다. 초안과 두 검수 의견을 보고, 판 본문에 비추어 최종 요점 집합을 확정한다. 검수 의견이 갈리면 본문을 근거로 정한다.\n요점 규칙:\n- 요점 하나는 채점할 수 있는 사실 하나다. 질문에 답하는 데 필요한 것만 쓴다(질문당 valid 1~5개).\n- kind=numeric: 수치 하나. value에는 문서에 쓰인 수 하나만(단위 없이, 예: \"300\", \"0.45\"), unit에는 단위를 쓴다.\n- kind=clause: 조항·절 번호가 답의 핵심일 때. ref에 번호를 문서에 쓰인 대로 쓴다.\n- kind=text: 그 밖의 서술. value, unit, ref는 빈 문자열.\n- valid: 답이 되는 판(P 질의면 신판)에 있는 사실.\n- old_only: 옛 판에만 있고 답이 되는 판과 다른 사실(옛 판을 보고 답하면 나올 틀린 답). 같으면 쓰지 않는다.\n- change: P 질의에서만. 바뀐 점 하나마다 before(변경 전), after(변경 후)를 쓴다. 수치 변경이면 kind=numeric, before·after에 수 하나씩.\n- id는 v1, v2…, o1…, c1… 로 쓴다.",
+  "user": "질의 종류: {qclass}\n질문: {query}\n\n{docs}\n\n요점 초안:\n{draft}\n\n검수 A:\n{rev_a}\n\n검수 B:\n{rev_b}\n\n최종 요점을 JSON으로 출력하라."
+ },
+ "en": {
+  "system": "You are the final judge of gradable nuggets. Given the draft and two reviews, fix the final nugget set against the edition texts. Where the reviews disagree, decide from the texts.\nNugget rules:\n- A nugget is one gradable fact. Write only what is needed to answer the question (1-5 valid nuggets).\n- kind=numeric: one number. value = the number as written in the document, without unit (e.g. \"300\", \"0.45\"); unit = its unit.\n- kind=clause: when a section / paragraph id is the core of the answer; ref = the id as written.\n- kind=text: any other statement; value, unit and ref are empty strings.\n- valid: facts of the answering edition (for a P question, the new edition).\n- old_only: facts that only the old edition states and that differ from the answering edition (the wrong answer someone reading the old edition would give). Omit when nothing differs.\n- change: P questions only. One per change, with before and after. For a numeric change use kind=numeric with one number each in before and after.\n- ids: v1, v2, ..., o1, ..., c1, ...",
+  "user": "Question class: {qclass}\nQuestion: {query}\n\n{docs}\n\nDraft nuggets:\n{draft}\n\nReview A:\n{rev_a}\n\nReview B:\n{rev_b}\n\nOutput the final nuggets as JSON."
+ }
+}

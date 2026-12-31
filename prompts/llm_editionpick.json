@@ -1,0 +1,39 @@
+{
+ "used_by": "LLM-EditionPick",
+ "source": "ours",
+ "schema": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "picks"
+  ],
+  "properties": {
+   "picks": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ "max_tokens": 400,
+ "n_lineages": 10,
+ "snippet_chars": 500,
+ "max_picks": 5,
+ "ko": {
+  "system": "너는 한국 건설기준(KDS·KCS) 검색의 마지막 단계다. 검색기가 고른 조문 계보들과 각 계보의 판 목록을 보고, 질의에 답하는 데 필요한 판을 고른다. 판마다 효력 기간이 다르므로 질의의 기준 시점에 맞는 판을 골라야 한다.",
+  "user": "{date_block}\n\n질의: {query}\n\n후보 계보(검색기 순위 순):\n{lineages}\n\n질의에 답하는 데 필요한 판의 ID를 필요한 정도가 큰 순서로 최대 {max_picks}개 고르라. 개정·변경을 묻는 질의면 비교할 두 판(변경 전과 변경 후)을 모두 고른다. 맞는 판이 없으면 빈 목록을 낸다.",
+  "date_block": "질의의 날짜 정보(분석기 출력):\n{aq}",
+  "lineage": "[계보 {j}] {snippet}\n{editions}",
+  "edition": "  {eid}: {meta}",
+  "edition_masked": "  {eid}: 판 {r}/{n} (오래된 순)"
+ },
+ "en": {
+  "system": "You are the last stage of a search over the U.S. Code of Federal Regulations (eCFR). Given the section lineages the retriever found and the editions of each lineage, pick the editions needed to answer the question. Editions differ in their period in force, so pick the ones that match the question's reference date.",
+  "user": "{date_block}\n\nQuestion: {query}\n\nCandidate lineages (retriever rank order):\n{lineages}\n\nPick the IDs of the editions needed to answer the question, most needed first, at most {max_picks}. If the question asks about an amendment or change, pick both editions to compare (before and after the change). If no edition fits, return an empty list.",
+  "date_block": "Date information of the question (analyzer output):\n{aq}",
+  "lineage": "[Lineage {j}] {snippet}\n{editions}",
+  "edition": "  {eid}: {meta}",
+  "edition_masked": "  {eid}: edition {r} of {n} (oldest first)"
+ }
+}

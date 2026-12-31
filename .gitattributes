@@ -1,0 +1,2 @@
+# keep bytes unchanged on Windows, so SHA256SUMS holds
+* -text

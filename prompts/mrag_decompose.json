@@ -1,0 +1,29 @@
+{
+ "used_by": "MRAG question decomposition",
+ "source": "MRAG (arXiv 2412.15540) question processing: MC / TC split; the paper's prompt is not published in the text, our wording",
+ "schema": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "main_content",
+   "temporal_constraint"
+  ],
+  "properties": {
+   "main_content": {
+    "type": "string"
+   },
+   "temporal_constraint": {
+    "type": "string"
+   }
+  }
+ },
+ "max_tokens": 300,
+ "ko": {
+  "system": "너는 시간 조건이 있는 질의를 두 부분으로 나누는 도우미다. 주 내용(main_content)은 질의에서 날짜·시점·기간 조건을 뺀 나머지 질문이고, 시간 조건(temporal_constraint)은 뺀 날짜·시점·기간 표현이다.",
+  "user": "질의를 주 내용과 시간 조건으로 나누어 JSON으로 출력하라. 시간 조건이 없으면 temporal_constraint는 빈 문자열로 두고 main_content는 질의 그대로 둔다.\n\n질의: {query}"
+ },
+ "en": {
+  "system": "You split a time-sensitive question into two parts. The main content (main_content) is the question without its date, time-point or period condition; the temporal constraint (temporal_constraint) is the date, time-point or period expression that was removed.",
+  "user": "Split the question into its main content and temporal constraint and output JSON. If there is no temporal constraint, leave temporal_constraint as an empty string and main_content as the question.\n\nQuestion: {query}"
+ }
+}
